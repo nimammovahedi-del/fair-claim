@@ -22,7 +22,7 @@ const anyUnverified = limitChangeRows.some((r) => r.unverified);
   id={id}
   class={cls}
   headingLevel={headingLevel}
-  title={`${raisedSince2024} states have raised their limit since January 2024, and ${scheduled} more increases are scheduled`}
+  title={`${raisedSince2024} states have raised their limit since January 2024, and ${scheduled} more ${scheduled === 1 ? "increase is" : "increases are"} scheduled`}
   subtitle="Limit for individuals before and after each change, newest first, then scheduled ones. Rules change often, so check the date on any guide, including this one."
   kicker="The rules · changes"
   sources={[statesSource]}

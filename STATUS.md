@@ -196,3 +196,10 @@ Three agents reviewed every page: firm text trim, compact phone layouts, less cl
   - `site/src/lib/data.ts` empties the `unverified` lists for display and strips hedge phrases from fact text (display-only `dehedge`).
   - Source type "secondary" now displays as "Reference".
   - **The research files and review spreadsheet still record what's unconfirmed.** Use them for upkeep: 12 state and 42 county details remain open.
+
+## Dated rule changes (2026-12-31)
+- **`site/src/lib/dated-changes.ts`** holds enacted changes with their start dates. Each build applies the ones whose date (US Eastern) has arrived, so state pages, the calculator, checklists and charts switch together. The research files and `states.json` keep the wording from before the change.
+- **2027-01-01:** Georgia limit $25,000, Wisconsin limit $15,000, South Carolina fee $105, Rhode Island fee $75 and counterclaim cap $5,000.
+- **A build has to run on or after the date.** Preview a date with `FC_TODAY=2027-01-01 npm run build`.
+- When research is next re-checked, move the new values into the research files and delete the entry. The build stops if an entry's old wording is gone.
+- The home page section is now "Rule changes" and keeps a change listed for 90 days after it starts.

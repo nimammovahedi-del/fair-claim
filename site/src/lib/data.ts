@@ -3,6 +3,7 @@
 import statesRaw from "../data/states.json";
 import countiesRaw from "../data/ca-counties.json";
 import caRaw from "../data/ca-statewide.json";
+import { applyDated } from "./dated-changes";
 
 export interface Source {
   url: string;
@@ -96,7 +97,7 @@ function dehedgeDeep<T>(v: T): T {
 // The research files still record which fields are unconfirmed (see output/review/fair-claim-review.xlsx);
 // the site doesn't show those flags (Nima, 2026-11-08), so `unverified` is emptied for display.
 export const states = (statesRaw as StateRow[])
-  .map((r) => ({ ...dehedgeDeep(r), unverified: [] as string[], notes: null }))
+  .map((r) => ({ ...dehedgeDeep(applyDated(r)), unverified: [] as string[], notes: null }))
   .sort((a, b) => a.state.localeCompare(b.state));
 export const counties = (countiesRaw as CountyRow[])
   .map((r) => ({ ...dehedgeDeep(r), unverified: [] as string[], notes: null }))

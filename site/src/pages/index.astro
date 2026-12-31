@@ -110,8 +110,8 @@ const strip = steps.map((s) => ({ slug: s.slug, word: stepWords[s.slug] ?? s.tit
 
   <section class="wrap land-soon" aria-labelledby="soon-title">
     <div class="land-soon-head">
-      <h2 id="soon-title" class="lbl">Rules changing soon</h2>
-      <p class="land-soon-sub">Already passed, not yet in effect. State pages update on the day.</p>
+      <h2 id="soon-title" class="lbl">Rule changes</h2>
+      <p class="land-soon-sub">Limits and fees that just changed, and ones already passed for later.</p>
     </div>
     <ol class="land-soon-list">
       {upcomingRows.map((c) => {
@@ -120,7 +120,7 @@ const strip = steps.map((s) => ({ slug: s.slug, word: stepWords[s.slug] ?? s.tit
         return (
           <li>
             <a class="land-soon-row" href={`/states/${c.slug}/`}>
-              <time class="land-soon-date" datetime={c.effective}>{when}</time>
+              <time class="land-soon-date" datetime={c.effective}>{c.live ? "Since " : "From "}{when}</time>
               <span class="land-soon-state">{c.state}</span>
               <span class="land-soon-kind">{c.kind}</span>
               <span class="land-soon-change"><span class="land-soon-from">{c.from}</span><span aria-hidden="true">→</span><span class="sr-only">to</span><span class="land-soon-to">{c.to}</span></span>
