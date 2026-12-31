@@ -882,3 +882,11 @@ body.c-states main .unverified-note.compact {
   }
 }
 
+
+/* A visually hidden caption keeps its static position, which can sit past the right edge of a phone screen. */
+.table-stack {
+  position: relative;
+}
+.table-stack caption.sr-only {
+  left: 0;
+}

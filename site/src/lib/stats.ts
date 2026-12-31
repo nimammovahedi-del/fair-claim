@@ -6,6 +6,7 @@
 // - Simple arithmetic on those numbers (counts, medians, 100 − x) is allowed and labelled as such where shown.
 // - Anything the research marks as unconfirmed carries `unverified: true` (or a field in `unverifiedFields`).
 import { states, counties, caStatewide, type StateRow } from "./data";
+import { buildDate, inEffect } from "./dated-changes";
 
 export interface SourceLink {
   label: string;
@@ -124,7 +125,7 @@ export interface LimitChange {
 
 const caPrior = caStatewide?.limits?.prior_limit_individual as number; // 10,000 (SB 71 digest)
 
-export const limitChanges: LimitChange[] = [
+const allLimitChanges: LimitChange[] = [
   { abbr: "ID", from: 5000, to: 15000, effective: "2026-07-01" },
   { abbr: "ME", from: 6000, to: 10000, effective: "2026-01-01" },
   { abbr: "AZ", from: 3500, to: 5000, effective: "2025-09-26" },
@@ -141,9 +142,15 @@ export const limitChanges: LimitChange[] = [
   // California: confirmed against SB 71 in ca-statewide.json (the states.json row flags its longer recent_changes
   // text, which also covers a bill that did not pass).
   { abbr: "CA", from: caPrior ?? 10000, to: 12500, effective: "2024-01-01", note: "Businesses: $6,250." },
-  { abbr: "GA", from: 15000, to: 25000, effective: "2027-01-01", scheduled: true, note: "HB 999 (2026). Magistrate court." },
-  { abbr: "WI", from: 10000, to: 15000, effective: "2027-01-01", scheduled: true },
-  { abbr: "UT", from: 20000, to: 25000, effective: "2030-01-01", scheduled: true },
+  { abbr: "GA", from: 15000, to: 25000, effective: "2027-01-01", note: "HB 999 (2026). Magistrate court." },
+  { abbr: "WI", from: 10000, to: 15000, effective: "2027-01-01" },
+  { abbr: "UT", from: 20000, to: 25000, effective: "2030-01-01" },
+];
+
+/** Newest first, then the ones still to come. `scheduled` is worked out from the build date. */
+export const limitChanges: LimitChange[] = [
+  ...allLimitChanges.filter((c) => inEffect(c.effective)).sort((a, b) => b.effective.localeCompare(a.effective)),
+  ...allLimitChanges.filter((c) => !inEffect(c.effective)).map((c) => ({ ...c, scheduled: true })),
 ];
 
 /** Michigan's last scheduled step (to $7,000) took effect 2024-01-01; the earlier amount isn't in our data. */
@@ -397,7 +404,7 @@ export const upcomingChanges = [
   { date: "2027-01-01", abbr: "SC", what: "Filing fee goes from $70 to $105 (2026 Act No. 155)." },
   { date: "2027-01-01", abbr: "RI", what: "Entry fee and counterclaim cap change (P.L. 2026, ch. 323)." },
   { date: "2030-01-01", abbr: "UT", what: "Limit rises from $20,000 to $25,000 (built into § 78A-8-102)." },
-].map((c) => {
+].filter((c) => !inEffect(c.date)).map((c) => {
   const s = states.find((x) => x.abbr === c.abbr)!;
   return { ...c, state: s.state, slug: s.slug };
 });
@@ -428,20 +435,22 @@ export interface UpcomingChange {
   from: string;
   to: string;
   note?: string;
+  live: boolean; // already in effect on the build date
 }
 const feeChanges = [
   { abbr: "RI", effective: "2027-01-01", from: "$75.75", to: "$75", note: "One flat fee instead of $55 plus add-ons." },
   { abbr: "SC", effective: "2027-01-01", from: "$70", to: "$105" },
 ];
 // Home page rows (structured before/after amounts). About uses `upcomingChanges` above, which carries the law citations.
+// A change stays listed for 90 days after it starts, marked as in effect.
+const recentCutoff = new Date(Date.parse(buildDate) - 90 * 864e5).toISOString().slice(0, 10);
 export const upcomingRows: UpcomingChange[] = [
-  ...limitChanges
-    .filter((c) => c.scheduled)
-    .map((c) => ({ abbr: c.abbr, effective: c.effective, kind: "Limit" as const, from: usd(c.from), to: usd(c.to), note: undefined })),
+  ...allLimitChanges.map((c) => ({ abbr: c.abbr, effective: c.effective, kind: "Limit" as const, from: usd(c.from), to: usd(c.to), note: undefined })),
   ...feeChanges.map((f) => ({ ...f, kind: "Filing fee" as const })),
 ]
+  .filter((c) => c.effective >= recentCutoff)
   .map((c) => {
     const st = states.find((x) => x.abbr === c.abbr)!;
-    return { ...c, state: st.state, slug: st.slug };
+    return { ...c, state: st.state, slug: st.slug, live: inEffect(c.effective) };
   })
   .sort((a, b) => a.effective.localeCompare(b.effective) || a.state.localeCompare(b.state));
