@@ -3,6 +3,9 @@
 *Free small claims court guide. Legal information, not legal advice. Phase 0 finished 2026-11-06.
 Nothing deployed, no accounts created.*
 
+**2027-01-01:** The January 1, 2027 rule changes are live (Georgia and Wisconsin limits, Rhode Island and South
+Carolina filing fees), applied at build time by `site/src/lib/dated-changes.ts`.
+
 ## Decisions (Nima, 2026-11-05)
 - **Working name:** Fair Claim.
 - **Tone:** calm and candid. A neutral reference voice that's frank about costs and the odds of getting paid.
